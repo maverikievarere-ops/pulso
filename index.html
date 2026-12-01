@@ -270,9 +270,11 @@ body.src-yt .stack>*{visibility:hidden}
 #clock{top:68px}
 body.hasseg #clock{top:116px}
 body.src-yt #hero{width:min(60vh,92vw)}
-body.src-yt.sc-lyrics #clock{opacity:0}
-body.src-yt #lin{top:calc(var(--ytb,31vh) + 10px)}
-body.src-yt #kin{padding-top:calc(var(--ytb,36vh) + 4vh)}
+body.src-yt.sc-lyrics #clock{left:auto;right:16px;text-align:right}
+body.src-yt.sc-lyrics #cTime{font-size:clamp(40px,13vw,64px)}
+body.src-yt.sc-lyrics #cDate{font-size:14px}
+body.src-yt #lin{top:max(31vh,calc(var(--ytb,0px) + 14px))}
+body.src-yt #kin{padding-top:max(36vh,calc(var(--ytb,0px) + 6vh))}
 #cTime{font-size:clamp(56px,17vw,96px)}
 #hero{width:min(34vh,70vw);top:60%}
 #kin{padding-top:36vh}
@@ -1667,9 +1669,9 @@ function ytLayout(force) {
     const hero = el('hero'), st = el('stack'), top = parseFloat(getComputedStyle(hero).top) || H * .57;
     r = [W / 2 - hero.offsetWidth / 2 + st.offsetLeft, top - hero.offsetHeight / 2 + st.offsetTop, st.offsetWidth, st.offsetHeight];
   } else if (W <= 640) {
-    const w = W - 24, safe = parseFloat(getComputedStyle(el('clock')).marginTop) || 0;
-    r = [12, (document.body.classList.contains('hasseg') ? 112 : 64) + safe, w, Math.round(w * 9 / 16)];
-  } else r = [24, 74, 356, 200];
+    const w = Math.round(Math.min(W * .5, 240)), safe = parseFloat(getComputedStyle(el('clock')).marginTop) || 0;
+    r = [12, (document.body.classList.contains('hasseg') ? 114 : 66) + safe, w, Math.round(w * 9 / 16)];
+  } else { const h = Math.min(200, Math.round(H * .3)); r = [24, 74, Math.round(h * 16 / 9), h]; }
   const k = r.map(Math.round).join(',');
   if (force || k !== TUBE.box) { TUBE.box = k; box.style.left = r[0] + 'px'; box.style.top = r[1] + 'px'; box.style.width = r[2] + 'px'; box.style.height = r[3] + 'px'; }
   const lt = scene === 'lyrics' ? Math.round(r[1] + r[3]) : 0;
