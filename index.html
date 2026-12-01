@@ -46,6 +46,29 @@ button,a,input,label,textarea{touch-action:manipulation}
 body.sharp #shade{background:linear-gradient(rgb(0 0 0/.58),rgb(0 0 0/.28) 32%,rgb(0 0 0/.28) 62%,rgb(0 0 0/.62))}
 #dim{position:fixed;inset:0;z-index:1;pointer-events:none;background:#000;opacity:0;transition:opacity .9s}
 body.sc-lyrics:not(.st-brilho) #dim{opacity:var(--dim,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+body.fx #fx{opacity:1}
+body.fx #bgw{animation:none;visibility:hidden;transition:visibility 0s 1.3s}
+body.fx #dim{opacity:0!important}
+#pfx{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#pfx.top{z-index:6}
+#stage{position:fixed;left:50%;top:50%;z-index:2;width:min(44dvh,36vw);aspect-ratio:1/1;transform:translate(-50%,-50%) scale(.86);opacity:0;pointer-events:none;transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1);perspective:1000px}
+body.stage:not(.src-yt) #stage{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#stageC{position:relative;display:block;width:100%;height:100%;border-radius:18px;box-shadow:0 46px 120px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08);will-change:transform;transition:opacity .35s}
+#stageH{position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glowc) 55%,transparent),transparent);opacity:.5;will-change:transform,opacity}
+#stage .sring{position:absolute;inset:0;border-radius:22px;border:1.5px solid var(--glowc);opacity:0;animation:sring 2.4s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}
+@keyframes sring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+#stage .cap{position:absolute;left:-40%;right:-40%;top:calc(100% + 28px);text-align:center;text-shadow:0 2px 24px rgb(0 0 0/.45)}
+#stage .cap b{display:block;font:italic 400 clamp(26px,3.8dvh,46px)/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .cap span{display:block;margin-top:6px;font-size:15px;opacity:.72}
+body.stage .ly{opacity:0}
+body.stage #lin.act{opacity:.14}
+#ytCap{position:fixed;left:6vw;right:6vw;top:0;z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s ease .3s;text-shadow:0 2px 24px rgb(0 0 0/.45)}
+#ytCap b{display:block;font:italic 400 clamp(24px,3.4dvh,40px)/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytCap span{display:block;margin-top:6px;font-size:15px;opacity:.72}
+body.stage.src-yt #ytCap{opacity:1}
+body.stage.src-yt #ytBox{box-shadow:0 30px 120px rgb(0 0 0/.55),0 0 120px color-mix(in srgb,var(--glowc) 42%,transparent)}
+.veil{opacity:0!important;transition:none!important;animation:none!important}
 #glowb{position:fixed;left:50%;bottom:-34vmax;width:120vmax;height:64vmax;margin-left:-60vmax;z-index:1;pointer-events:none;will-change:opacity;border-radius:50%;background:radial-gradient(closest-side,var(--acc),transparent);opacity:.16}
 #edge{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.3;will-change:opacity;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:inset 0 0 0 1.5px var(--glowc),inset 0 0 22px 3px var(--glowc),inset 0 0 110px 16px color-mix(in srgb,var(--acc) 60%,transparent)}
 body.noedge #edge{display:none}
@@ -107,9 +130,12 @@ body.sc-lyrics #lin.act{pointer-events:auto}
 #lin.plain li{opacity:.86;transform:none;font-size:clamp(20px,2.6vw,36px);cursor:default;max-width:34ch}
 #hero{position:fixed;left:50%;top:57%;z-index:4;width:min(38dvh,68vw);transform:translate(-50%,-50%);display:grid;gap:14px;transition:opacity .75s ease,transform 1.05s cubic-bezier(.7,0,.2,1)}
 body.sc-lyrics #hero{opacity:0;transform:translate(-50%,-50%) scale(1.75);pointer-events:none}
-.stack{position:relative;aspect-ratio:1/1;cursor:pointer}
+.stack{position:relative;aspect-ratio:1/1;cursor:pointer;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stack::after{content:'';position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgb(255 255 255/.2),transparent 58%);opacity:0;transition:opacity .4s;pointer-events:none}
+.stack.tilt::after{opacity:1}
+#heroC{transition:opacity .35s}
 .stack canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;box-shadow:0 28px 70px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.08)}
-.stack .gh{filter:brightness(.5) saturate(.9)}
+.stack .gh{filter:brightness(.5) saturate(.9);transition:opacity .35s}
 .stack .g1{transform:translate(6%,-5%) rotate(4.5deg) scale(.93)}
 .stack .g2{transform:translate(11%,-9%) rotate(8.5deg) scale(.86)}
 #heroC.in{animation:cardin .8s cubic-bezier(.2,.8,.2,1) both}
@@ -285,6 +311,8 @@ body.src-yt #hero{top:calc(50% + 84px)}
 body.src-yt #lin{top:max(31dvh,calc(var(--ytb,0px) + 14px))}
 body.src-yt #kin{padding-top:max(36dvh,calc(var(--ytb,0px) + 6dvh))}
 #kin .casc .c0{font-size:27px}
+#stage{width:min(66vw,36dvh);top:47%}
+#stage .cap b{font-size:26px}
 #kin .casc .c1{font-size:21px}
 #kin .casc .c2{font-size:16px}
 #styleMenu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto}
@@ -303,6 +331,8 @@ body:not(.idle) #clock{opacity:0}
 body.src-yt.sc-card #clock{display:none}
 body.src-yt #hero{top:calc(50% + 30px);width:min(calc(100% - 40px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),860px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
 body.src-yt.sc-lyrics #kin{padding-left:calc(var(--ytr,0px) + 12px);padding-top:max(18dvh,60px)}
+#stage{width:min(46dvh,30vw);top:54%}
+#stage .cap{display:none}
 #lin ol{padding-right:max(6vw,calc(env(safe-area-inset-right,0px) + 16px))}
 }
 @supports (padding:max(0px,env(safe-area-inset-top))){
@@ -317,7 +347,10 @@ body.src-yt.sc-lyrics #kin{padding-left:calc(var(--ytr,0px) + 12px);padding-top:
 </head>
 <body class="sc-card">
 <div id="bgw" aria-hidden="true"><canvas id="bgA"></canvas><canvas id="bgB"></canvas></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="shade"></div><div id="dim"></div><div id="glowb"></div><div id="edge"></div>
+<div id="stage" aria-hidden="true"><div id="stageH"></div><canvas id="stageC" width="640" height="640"></canvas><div class="cap"><b data-b="title"></b><span data-b="artist"></span></div></div>
+<canvas id="pfx" aria-hidden="true"></canvas>
 <div id="clock" aria-hidden="true"><div id="cDate">&nbsp;</div><div id="cTime">00:00</div></div>
 <div id="kin" class="ly" aria-hidden="true"><div class="casc"></div><div class="bigw"></div></div>
 <div id="con" class="ly" aria-hidden="true"><svg id="conSvg"></svg><div id="conW"></div></div>
@@ -376,6 +409,7 @@ body.src-yt.sc-lyrics #kin{padding-left:calc(var(--ytr,0px) + 12px);padding-top:
  <div class="dh"><h2 id="dSetT">Ajustes</h2><button class="cb" data-close aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
  <section><h3>Tela</h3>
   <div class="opt"><span>Fundo</span><div class="seg2" id="segBg"><button data-v="nitido">Nítido</button><button data-v="leve">Desfocado</button><button data-v="forte">Bem desfocado</button></div></div>
+  <div class="opt"><span>Animações da capa<small>Fundo que se mexe com a música, faíscas nas cores da capa e a capa em cena nas partes sem letra</small></span><div class="seg2" id="segVis"><button data-v="calma">Calmas</button><button data-v="viva">Vivas</button><button data-v="show">Show</button></div></div>
   <label class="opt"><span>Brilho nas bordas<small>Acende junto com cada palavra e com a batida</small></span><span class="sw"><input type="checkbox" id="sEdge"><i></i></span></label>
   <label class="opt"><span>Relógio</span><span class="sw"><input type="checkbox" id="sClock"><i></i></span></label>
   <label class="opt"><span>Mostrar a capa quando a música começa</span><span class="sw"><input type="checkbox" id="sIntro"><i></i></span></label>
@@ -425,6 +459,7 @@ body.src-yt.sc-lyrics #kin{padding-left:calc(var(--ytr,0px) + 12px);padding-top:
 </div></dialog>
 
 <div id="ytBox" hidden><div id="ytFrame"></div></div>
+<div id="ytCap" aria-hidden="true"><b data-b="title"></b><span data-b="artist"></span></div>
 
 <dialog id="dSp" aria-labelledby="dSpT"><div class="dlg">
  <div class="dh"><h2 id="dSpT">Conectar ao Spotify</h2><button class="cb" data-close aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -635,7 +670,7 @@ const SP_OK = !IN_CLAUDE && !!window.isSecureContext && !!(window.crypto && cryp
 const WEBNET = SP_OK;
 const SNAME = { impacto: 'Impacto', constelacao: 'Constelação', brilho: 'Brilho', linhas: 'Linhas' };
 const SORDER = Object.keys(SNAME);
-const S = Object.assign({ style: 'impacto', bg: 'leve', edge: true, clock: true, intro: true, src: 'local', shuffle: false, repeat: 'all', folder: '', tray: false, last: null, spOff: 0, awake: true }, ls.get('s', {}));
+const S = Object.assign({ vis: 'viva', style: 'impacto', bg: 'leve', edge: true, clock: true, intro: true, src: 'local', shuffle: false, repeat: 'all', folder: '', tray: false, last: null, spOff: 0, awake: true }, ls.get('s', {}));
 if (!SNAME[S.style]) S.style = 'impacto';
 const save = () => ls.set('s', S);
 let SRC = 'local';
@@ -848,7 +883,8 @@ function palette(src) {
     dim: clamp((lum / (n * n) - .3) * 1.1, 0, .45)
   };
 }
-function setPal(p) { if (!p) return; const r = document.documentElement.style; r.setProperty('--bg', css(p.bg)); r.setProperty('--acc', css(p.acc)); r.setProperty('--acc2', css(p.acc2)); r.setProperty('--glowc', css(p.glow)); r.setProperty('--gcol', css(p.dim > .15 ? p.acc : p.glow)); r.setProperty('--dim', p.dim.toFixed(3)); }
+let visPal = null;
+function setPal(p) { if (!p) return; visPal = p; const r = document.documentElement.style; r.setProperty('--bg', css(p.bg)); r.setProperty('--acc', css(p.acc)); r.setProperty('--acc2', css(p.acc2)); r.setProperty('--glowc', css(p.glow)); r.setProperty('--gcol', css(p.dim > .15 ? p.acc : p.glow)); r.setProperty('--dim', p.dim.toFixed(3)); }
 
 // ---------- small store
 const idb = (() => {
@@ -953,6 +989,10 @@ function buildTL(L) {
     ln.end = Math.max(ln.t + span, toks.length ? toks[toks.length - 1].t + .3 : 0);
     toks.forEach((tk, k) => words.push({ t: tk.t, w: tk.w, li: i, end: k + 1 < toks.length ? toks[k + 1].t : ln.end }));
   }
+  // lines sung more than once are the chorus: the screen lifts when they come back
+  const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim(), cnt = {};
+  for (const ln of lines) { const k = norm(ln.text); if (k.length >= 8) cnt[k] = (cnt[k] || 0) + 1; }
+  for (const ln of lines) ln.ch = (cnt[norm(ln.text)] || 0) >= 2;
   return { lines, words };
 }
 
@@ -1010,8 +1050,9 @@ function applyCover(t, img, quiet) {
   const hc = el('heroC'), gh = qa('.stack .gh'), g2 = gh[0], g1 = gh[1];
   if (!quiet && prev && prev !== c) { copyTo(g2, g1); copyTo(g1, prev); } else if (!prev) { copyTo(g1, c); copyTo(g2, c); }
   copyTo(hc, c); copyTo(el('dockC'), c);
-  if (!quiet && !RM) { hc.classList.remove('in'); void hc.offsetWidth; hc.classList.add('in'); }
   paintBg(img && img.width > 640 ? img : c); setPal(palette(c) || inkPal(seedOf(t)));
+  const mo = visCover(img && img.width > 640 ? img : c, prev, quiet);
+  if (!quiet && !RM && !mo) { hc.classList.remove('in'); void hc.offsetWidth; hc.classList.add('in'); }
   if (t && t.src !== 'pc' && t.src !== 'sp' && t.src !== 'yt') setMS(t);
 }
 // colours when the cover cannot be read pixel by pixel (a picture served without permission to sample it)
@@ -1038,6 +1079,279 @@ function paintBg(src) {
   else { g.imageSmoothingQuality = 'high'; fitDraw(g, src, 0, 0, w, h); }
   nx.classList.add('on'); if (BG.front && BG.front !== nx) BG.front.classList.remove('on'); BG.front = nx; tintChrome(g, w, h);
   document.body.classList.toggle('sharp', !blur);
+}
+
+// ---------- living cover: the background is the cover turned to liquid, the cover takes the stage between verses,
+// particles carry its colours, and a new cover is built out of the old one's pixels
+const VIS = { dm: 0, gl: null, prog: null, u: {}, texA: null, texB: null, mix: 1, tm: 0, lod: 4, fw: 0, fh: 0, fail: false, lazy: 0,
+  E: 0, P: 0, LP: 0, k: null, cols: [], spr: [], amb: [], bur: [], mo: null, d: 1, pw: 0, ph: 0, drawn: false,
+  stage: false, stageAt: 0, ringAt: 0, chorus: false };
+if (/[?&]debug\b/.test(location.search)) window.__VIS = VIS;
+const VLV = { calma: { e: .55, amb: 0, bur: 0, sp: .45 }, viva: { e: 1, amb: 1, bur: 1, sp: 1 }, show: { e: 1.3, amb: 2.2, bur: 1.8, sp: 1.35 } };
+const FX_VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+const FX_FS = `precision highp float;
+varying vec2 v;
+uniform sampler2D A,B;
+uniform float mx,tm,en,pu,lod,zo,dm;
+uniform vec3 ac;
+uniform vec2 rs;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec2 wp(vec2 p,float t){vec2 q=vec2(n(p+vec2(0.,t*.11)),n(p+vec2(5.2,-t*.09)));return vec2(n(p*1.7+q*2.+vec2(1.7,9.2)+t*.07),n(p*1.7+q*2.+vec2(8.3,2.8)-t*.05))-.5;}
+vec3 cv(sampler2D x,vec2 p,float t){vec2 w=wp(p*1.4,t)*(.7+.6*en);
+ vec3 a=texture2D(x,R(t*.045)*(p*.62+w*.4)+.5,lod).rgb;
+ vec3 b=texture2D(x,R(2.1-t*.031)*(p*.95-w*.34)+.5,lod+.6).rgb;
+ vec3 c=texture2D(x,R(4.2+t*.019)*(p*1.35+w*.28)+.5,lod+1.1).rgb;
+ return max(a*.62+b*.38,c*.95);}
+void main(){vec2 p=(v-.5)*vec2(rs.x/rs.y,1.);p*=zo-pu*.045;
+ vec3 c=cv(B,p,tm);if(mx<1.)c=mix(cv(A,p,tm),c,mx);
+ float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.3+en*.3);
+ float sa=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
+ c=mix(c,ac*(l*.9+.1),dm*(1.-smoothstep(.05,.45,sa))*.75);
+ c*=1.-dm*.95*smoothstep(.2,.95,l);c=pow(max(c,0.),vec3(1.+dm*.7));c=max(c,ac*.07);
+ c=(c-.5)*(1.05+en*.14)+.5;c*=.8+en*.24+pu*.2;
+ c+=(h(gl_FragCoord.xy+fract(tm*7.)*91.)-.5)*.02;
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+
+function fxInit() {
+  if (VIS.fail) return false;
+  const c = el('fx'); let g = null;
+  try { g = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
+  if (!g) { VIS.fail = true; return false; }
+  const hp = g.getShaderPrecisionFormat(g.FRAGMENT_SHADER, g.HIGH_FLOAT), src = hp && hp.precision > 0 ? FX_FS : FX_FS.replace('highp', 'mediump');
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; };
+  try {
+    const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, FX_VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, src)); g.bindAttribLocation(p, 0, 'a'); g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+    VIS.prog = p;
+  } catch (e) { VIS.fail = true; return false; }
+  const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+  g.useProgram(VIS.prog); for (const k of ['A', 'B', 'mx', 'tm', 'en', 'pu', 'lod', 'zo', 'rs', 'dm', 'ac']) VIS.u[k] = g.getUniformLocation(VIS.prog, k);
+  g.uniform1i(VIS.u.A, 0); g.uniform1i(VIS.u.B, 1);
+  VIS.gl = g; VIS.texA = VIS.texB = null; VIS.fw = 0;
+  return true;
+}
+el('fx').addEventListener('webglcontextlost', e => { e.preventDefault(); VIS.gl = null; document.body.classList.remove('fx'); });
+el('fx').addEventListener('webglcontextrestored', () => { if (fxInit() && coverC) fxCover(coverC, true); });
+function fxTex(src) {
+  const g = VIS.gl, tc = mkCanvas(256); tc.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0, 256, 256);
+  const tx = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tx);
+  try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, tc); } catch (e) { g.deleteTexture(tx); return null; }
+  g.generateMipmap(g.TEXTURE_2D);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.MIRRORED_REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.MIRRORED_REPEAT);
+  return tx;
+}
+function fxWanted() { return S.bg !== 'nitido' && !VIS.fail; }
+function fxCover(src, instant) {
+  if (!src || !fxWanted()) { document.body.classList.remove('fx'); return; }
+  if (!VIS.gl && !fxInit()) return;
+  const tx = fxTex(src); if (!tx) { document.body.classList.remove('fx'); return; }
+  const g = VIS.gl; if (VIS.texA && VIS.texA !== VIS.texB) g.deleteTexture(VIS.texA);
+  VIS.texA = VIS.texB || tx; VIS.texB = tx; VIS.mix = instant || VIS.texA === tx ? 1 : 0; VIS.lazy = 0;
+  document.body.classList.add('fx');
+}
+function fxSize() {
+  const c = el('fx'), W = innerWidth, H = innerHeight, s = Math.min(.5, 960 / Math.max(W, H)), w = Math.max(2, Math.round(W * s)), h = Math.max(2, Math.round(H * s));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  VIS.fw = w; VIS.fh = h;
+  // blur by mip level, the same amount whatever the window size
+  VIS.lod = (S.bg === 'forte' ? 5.4 : 4.5) - Math.log2(256 * .62 / h);
+}
+function fxDraw(dt, now) {
+  const g = VIS.gl; if (!g || !VIS.texB || !document.body.classList.contains('fx')) return;
+  const pl = isPlaying();
+  // paused and settled: a few frames a second are enough
+  if (!pl && VIS.mix >= 1 && now - VIS.lazy < 66) return; VIS.lazy = now;
+  if (!VIS.fw) fxSize();
+  if (VIS.mix < 1) VIS.mix = Math.min(1, VIS.mix + dt / 1.8);
+  const d = curDur(), pr = d ? clamp(curTime() / d) : 0;
+  g.viewport(0, 0, VIS.fw, VIS.fh); g.useProgram(VIS.prog);
+  g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, VIS.texA || VIS.texB); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, VIS.texB);
+  const u = VIS.u; g.uniform1f(u.mx, VIS.mix); g.uniform1f(u.tm, VIS.tm); g.uniform1f(u.en, VIS.E); g.uniform1f(u.pu, RM ? 0 : VIS.P * VIS.k.e);
+  g.uniform1f(u.lod, VIS.lod); g.uniform1f(u.zo, 1 - .16 * pr); g.uniform2f(u.rs, VIS.fw, VIS.fh);
+  const ac = visPal ? visPal.acc : [200, 160, 120]; g.uniform1f(u.dm, VIS.dm); g.uniform3f(u.ac, ac[0] / 255, ac[1] / 255, ac[2] / 255);
+  g.drawArrays(g.TRIANGLES, 0, 3);
+}
+
+// colours of the cover for the particles: the liveliest spots, lifted so they glow
+function visCols(c) {
+  let out = [];
+  try {
+    const s = mkCanvas(12), g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 12, 12);
+    const d = g.getImageData(0, 0, 12, 12).data, px = [];
+    for (let i = 0; i < d.length; i += 4) { const h = rgb2hsl(d[i], d[i + 1], d[i + 2]); px.push({ h, sc: h[1] * (1 - Math.abs(h[2] - .55)) + .05 }); }
+    px.sort((a, b) => b.sc - a.sc);
+    for (const p of px) { if (out.length >= 7) break; if (out.every(o => hueDist(o[0], p.h[0]) > .05 || Math.abs(o[2] - p.h[2]) > .2)) out.push(p.h); }
+    out = out.map(h => hsl2rgb(h[0], Math.min(1, h[1] * 1.15 + .12), Math.max(.64, Math.min(.86, h[2] + .18))));
+  } catch (e) { out = []; }
+  if (out.length < 2 && visPal) out = [visPal.glow, visPal.acc, visPal.acc2];
+  return out.length ? out : [[255, 196, 140]];
+}
+function visSprites() {
+  VIS.spr = VIS.cols.map(c => {
+    const s = mkCanvas(64), g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32), rgb = c.join(',');
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.16, 'rgba(' + rgb + ',.9)'); gr.addColorStop(.46, 'rgba(' + rgb + ',.28)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
+  });
+}
+function pfxSize() { const c = el('pfx'), d = Math.min(2, devicePixelRatio || 1); VIS.d = d; VIS.pw = c.width = Math.round(innerWidth * d); VIS.ph = c.height = Math.round(innerHeight * d); VIS.amb = []; }
+function ambNew(any) { const d = VIS.d; return { x: Math.random() * VIS.pw, y: any ? Math.random() * VIS.ph : VIS.ph + 30 * d, r: (1.4 + Math.random() * 3.2) * d, vy: 9 + Math.random() * 24, ph: Math.random() * TAU, tw: .6 + Math.random() * 1.6, ci: Math.floor(Math.random() * 97), a: .22 + Math.random() * .5 }; }
+function visBurst(x, y, n, spread) {
+  if (!VIS.k.bur || RM) return; const d = VIS.d; n = Math.round(n * VIS.k.bur);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, sp = (50 + Math.random() * 170) * d * (.7 + VIS.E * .8);
+    VIS.bur.push({ x: x * d + Math.cos(a) * spread * d * Math.random(), y: y * d + Math.sin(a) * spread * .4 * d * Math.random(), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7 - 30 * d, r: (2.2 + Math.random() * 4.4) * d, life: 0, max: .9 + Math.random() * .9, ci: Math.floor(Math.random() * 97) });
+  }
+  if (VIS.bur.length > 420) VIS.bur.splice(0, VIS.bur.length - 420);
+}
+// where the words are right now, to throw the sparks from there
+function lyrOrigin() {
+  const s = S.style;
+  if (s === 'impacto') { const b = KIN.big.lastElementChild; if (b) { const r = b.getBoundingClientRect(); if (r.width) return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; } }
+  else if (s === 'brilho') { const g = qa('.gw:not(.out)', GLO.root).pop(); if (g) return [parseFloat(g.style.left) || innerWidth / 2, parseFloat(g.style.top) || innerHeight / 2, g.offsetWidth / 2]; }
+  else if (s === 'constelacao') { const n = CON.nodes[CON.nodes.length - 1]; if (n) return [n.x, n.y, 30]; }
+  else if (s === 'linhas') { const r = LIN.root.getBoundingClientRect(), li = LIN.ol.children[LIN.idx]; return [r.left + (li ? Math.min(li.offsetWidth, r.width) / 2 + li.offsetLeft : r.width / 2), r.top + r.height * .4, 120]; }
+  return [innerWidth / 2, innerHeight * .56, 120];
+}
+// a new sung line: a pulse, sparks from the words, a bigger moment when the chorus comes in
+function visLine(w) {
+  const L = LY.tl && LY.tl.lines[w.li], ch = !!(L && L.ch), first = ch && !(LY.tl.lines.slice(0, w.li).reverse().find(x => (x.text || '').trim()) || {}).ch;
+  VIS.LP = ch ? 1 : .75; VIS.chorus = ch;
+  if (scene !== 'lyrics' || document.hidden) return;
+  requestAnimationFrame(() => { const o = lyrOrigin(); visBurst(o[0], o[1], first ? 56 : ch ? 22 : 12, o[2]); if (first && VIS.k.bur) { VIS.LP = 1.25; } });
+}
+
+// the old cover flies apart in a slow whirl and lands as the new one
+function anchorEl() {
+  if (SRC === 'yt' || RM || !VIS.k.bur) return null;
+  if (scene === 'card') { const h = el('heroC'); return h.offsetParent ? h : null; }
+  return VIS.stage ? el('stageC') : null;
+}
+function anchorRect(a) {
+  const W = innerWidth, H = innerHeight;
+  if (a.id === 'heroC') { const hero = el('hero'), st = el('stack'), top = parseFloat(getComputedStyle(hero).top) || H * .57; return { left: W / 2 - hero.offsetWidth / 2 + st.offsetLeft, top: top - hero.offsetHeight / 2 + st.offsetTop, width: st.offsetWidth, height: st.offsetWidth }; }
+  const s = el('stage'), top = parseFloat(getComputedStyle(s).top) || H * .5; return { left: W / 2 - s.offsetWidth / 2, top: top - s.offsetWidth / 2, width: s.offsetWidth, height: s.offsetWidth };
+}
+function sampleN(src, n) { const s = mkCanvas(n), g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }
+function visMorph(prev, next) {
+  if (VIS.mo) { try { VIS.mo.to = sampleN(next, VIS.mo.n); } catch (e) {} return true; }
+  const a = anchorEl(); if (!a || !next) return false;
+  const r = anchorRect(a); if (r.width < 40 || r.top + r.width < 0 || r.top > innerHeight) return false;
+  const n = TOUCH ? 16 : 26; let from, to;
+  try { to = sampleN(next, n); from = prev ? sampleN(prev, n) : null; } catch (e) { return false; }
+  const N = n * n, cs = r.width / n, cx = r.left + r.width / 2, cy = r.top + r.height / 2, maxR = r.width * .72, P = new Float32Array(N * 7), dir = Math.random() < .5 ? 1 : -1;
+  for (let i = 0; i < N; i++) {
+    const tx = r.left + (i % n + .5) * cs, ty = r.top + (Math.floor(i / n) + .5) * cs, dx = tx - cx, dy = ty - cy, r0 = Math.hypot(dx, dy), o = i * 7;
+    P[o] = Math.atan2(dy, dx); P[o + 1] = r0; P[o + 2] = (1 - r0 / maxR) * .22 + Math.random() * .16;
+    P[o + 3] = dir * (1.1 + Math.random() * .7) * Math.PI * .5; P[o + 4] = .35 + Math.random() * .9;
+    P[o + 5] = Math.random() * innerWidth; P[o + 6] = Math.random() * innerHeight;
+  }
+  const vs = a.id === 'heroC' ? [a].concat(qa('.stack .gh')) : [a]; for (const x of vs) x.classList.add('veil'); el('pfx').classList.add('top');
+  VIS.mo = { n, N, cs, cx, cy, maxR, P, from, to, t0: performance.now(), dur: 1500, el: a, vs, done: 0 };
+  // the song may already be playing: keep the card up until the cover has landed
+  if (a.id === 'heroC' && S.intro && T && T._started && isPlaying()) introUntil = Math.max(introUntil, VIS.mo.t0 + VIS.mo.dur + 300);
+  return true;
+}
+function drawMorph(g, now) {
+  const m = VIS.mo, d = VIS.d, el_ = (now - m.t0) / m.dur;
+  // the card went away before the cover landed (the words came in): let the pieces fade where they are
+  if (!m.done && (el_ >= 1 || (m.el.id === 'heroC' && scene !== 'card') || (m.el.id === 'stageC' && !VIS.stage))) { m.done = now; for (const x of m.vs) x.classList.remove('veil'); }
+  const fade = m.done ? 1 - (now - m.done) / 380 : 1;
+  if (fade <= 0) { VIS.mo = null; el('pfx').classList.remove('top'); return; }
+  const P = m.P, from = m.from, to = m.to, ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.max(0, fade);
+  for (let i = 0; i < m.N; i++) {
+    const o = i * 7, u = clamp((Math.min(1, el_) - P[o + 2]) / .62), e = ease(u), s = Math.sin(Math.PI * e), k = i * 4;
+    let x, y;
+    if (from) { const ang = P[o] + P[o + 3] * e, rad = P[o + 1] * (1 + P[o + 4] * s) + m.maxR * .12 * s; x = m.cx + Math.cos(ang) * rad; y = m.cy + Math.sin(ang) * rad; }
+    else { const tx = m.cx + Math.cos(P[o]) * P[o + 1], ty = m.cy + Math.sin(P[o]) * P[o + 1]; x = P[o + 5] + (tx - P[o + 5]) * e + Math.cos(P[o] * 3) * 40 * s; y = P[o + 6] + (ty - P[o + 6]) * e + Math.sin(P[o] * 3) * 40 * s; }
+    const c = clamp((e - .2) / .6), r0 = from ? from[k] : to[k], g0 = from ? from[k + 1] : to[k + 1], b0 = from ? from[k + 2] : to[k + 2];
+    const R = Math.round(r0 + (to[k] - r0) * c), G = Math.round(g0 + (to[k + 1] - g0) * c), B = Math.round(b0 + (to[k + 2] - b0) * c);
+    const sz = (m.cs * (1 - .62 * s) + .6) * d, half = sz / 2;
+    g.fillStyle = 'rgb(' + R + ',' + G + ',' + B + ')'; if (!from) g.globalAlpha = Math.max(0, fade) * Math.min(1, u * 3 + .05);
+    g.fillRect(x * d - half, y * d - half, sz, sz);
+  }
+  g.globalAlpha = 1;
+}
+
+// the cover on stage while the song plays without words: intro, solos, the end
+function stageWant() {
+  if (scene !== 'lyrics' || !isPlaying() || !LY.tl || !LY.tl.words.length) return false;
+  const ws = LY.tl.words, t = curTime() + LY.off, i = wordAt(ws, t);
+  if (i < 0) return ws[0].t > 6 && ws[0].t - t > 1.6;
+  const w = ws[i], nx = ws[i + 1];
+  if (!nx) return t > w.end + 1.6;
+  return nx.t - w.end >= 7 && t > w.end + 1.2 && nx.t - t > 1.6;
+}
+function setStage(on) {
+  if (on === VIS.stage) return; VIS.stage = on; VIS.stageAt = performance.now();
+  document.body.classList.toggle('stage', on);
+  if (on && coverC && SRC !== 'yt') copyTo(el('stageC'), coverC);
+  if (SRC === 'yt') ytLayout(true);
+}
+function stageTick(now) {
+  const s = el('stageC'), h = el('stageH'); if (!VIS.stage) return;
+  const t = now / 1000, P = VIS.P * VIS.k.e, rx = RM ? 0 : Math.sin(t * .5) * 5, ry = RM ? 0 : Math.cos(t * .37) * 8, ty = RM ? 0 : Math.sin(t * .8) * 7;
+  if (SRC !== 'yt') s.style.transform = 'translateY(' + ty.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + (1 + P * .03).toFixed(4) + ')';
+  h.style.transform = 'scale(' + (1 + P * .14 + VIS.E * .06).toFixed(3) + ')'; h.style.opacity = (.35 + VIS.E * .4 + P * .2).toFixed(3);
+  // a ring of light goes out with each beat, or every couple of seconds when there is no beat to follow
+  const due = SRC === 'local' && an ? beat > .9 && now - VIS.ringAt > 350 : now - VIS.ringAt > 2300;
+  if (due && !RM) { VIS.ringAt = now; const r = document.createElement('i'); r.className = 'sring'; el('stage').append(r); setTimeout(() => r.remove(), 2400); }
+}
+
+function visLevel() {
+  const v = RM ? 'calma' : (VLV[S.vis] ? S.vis : 'viva'); VIS.k = VLV[v];
+  qa('#segVis button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (S.vis || 'viva'))));
+  if (!VIS.k.amb) VIS.amb = [];
+}
+function visCover(c, prev, quiet) {
+  if (!c) return;
+  fxCover(c, !prev);
+  VIS.cols = visCols(c); visSprites();
+  if (VIS.stage && SRC !== 'yt') copyTo(el('stageC'), c);
+  return quiet ? (VIS.mo ? visMorph(prev, c) : false) : visMorph(prev, c);
+}
+function visResize() { fxSize(); pfxSize(); }
+function visTick(dt, now) {
+  if (!VIS.k) visLevel();
+  const pl = isPlaying(), d = curDur(), pr = d ? clamp(curTime() / d) : 0, ln = LY.tl && LY.line >= 0 ? LY.tl.lines[LY.line] : null, ch = !!(ln && ln.ch && !LY.rest);
+  const tgt = pl ? (.34 + (ch ? .34 : 0) + Math.min(.25, bassv * .5) + pr * .1 + (VIS.stage ? .1 : 0)) * VIS.k.e : .05;
+  VIS.E += (tgt - VIS.E) * Math.min(1, dt * 1.3);
+  VIS.LP *= Math.pow(.05, dt);
+  VIS.P = Math.max(beat, wordPulse * .7, VIS.LP);
+  if (!RM) VIS.tm += dt * (.12 + VIS.E * .75) * VIS.k.sp;
+  const dmT = scene === 'lyrics' && S.style !== 'brilho' && !VIS.stage && visPal ? visPal.dim : 0; VIS.dm += (dmT - VIS.dm) * Math.min(1, dt * 2.2);
+  setStage(stageWant());
+  fxDraw(dt, now); stageTick(now);
+  // particles
+  const c = el('pfx'), want = VIS.k.amb && pl && !RM ? Math.round((TOUCH ? 16 : 34) * VIS.k.amb) : 0;
+  if (!VIS.pw) pfxSize();
+  if (VIS.amb.length < want && Math.random() < .3) VIS.amb.push(ambNew(VIS.amb.length < want * .5));
+  if (!want && VIS.amb.length) VIS.amb.length = Math.max(0, VIS.amb.length - 1);
+  if (!VIS.amb.length && !VIS.bur.length && !VIS.mo) { if (VIS.drawn) { c.getContext('2d').clearRect(0, 0, VIS.pw, VIS.ph); VIS.drawn = false; } return; }
+  const g = c.getContext('2d'), spr = VIS.spr, ns = spr.length, t = now / 1000, P = VIS.P, E = VIS.E, sd = VIS.d;
+  g.clearRect(0, 0, VIS.pw, VIS.ph); VIS.drawn = true;
+  if (ns) {
+    g.globalCompositeOperation = 'lighter';
+    for (const p of VIS.amb) {
+      p.y -= p.vy * sd * dt * (.35 + E * 1.1) * VIS.k.sp; p.x += Math.sin(t * .7 + p.ph) * 12 * sd * dt;
+      if (p.y < -30 * sd) Object.assign(p, ambNew(false));
+      const a = p.a * (.55 + .45 * Math.sin(t * p.tw + p.ph)) * (.45 + E) * (1 + P * .8), R = p.r * 3.2 * (1 + P * .35);
+      g.globalAlpha = Math.min(1, a); g.drawImage(spr[p.ci % ns], p.x - R, p.y - R, R * 2, R * 2);
+    }
+    for (let i = VIS.bur.length - 1; i >= 0; i--) {
+      const p = VIS.bur[i]; p.life += dt; if (p.life >= p.max) { VIS.bur.splice(i, 1); continue; }
+      const k = Math.pow(.16, dt); p.vx *= k; p.vy = p.vy * k - 16 * sd * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const f = 1 - p.life / p.max, R = p.r * 3 * (.6 + f * .6);
+      g.globalAlpha = Math.pow(f, 1.3); g.drawImage(spr[p.ci % ns], p.x - R, p.y - R, R * 2, R * 2);
+    }
+    g.globalAlpha = 1;
+  }
+  if (VIS.mo) drawMorph(g, now);
+  g.globalCompositeOperation = 'source-over';
 }
 
 // ---------- lyric styles
@@ -1173,7 +1487,7 @@ function lyrTick() {
   if (!LY.tl) { if (!T.lyr.synced && scene === 'lyrics') plainTick(); return; }
   const t = curTime() + LY.off + .05, ws = LY.tl.words, i = wordAt(ws, t), st = STY[S.style];
   let rest = i < 0; if (!rest) { const w = ws[i], nx = ws[i + 1]; if (t > w.end + 2.2 && (!nx || nx.t - t > .35)) rest = true; }
-  if (!rest && i !== LY.idx) { const w = ws[i], jump = LY.idx < 0 || i < LY.idx || i - LY.idx > 4; if (jump) st.reset(); st.word(w, jump || w.li !== LY.line); LY.idx = i; LY.line = w.li; wordPulse = 1; }
+  if (!rest && i !== LY.idx) { const w = ws[i], jump = LY.idx < 0 || i < LY.idx || i - LY.idx > 4, nl = w.li !== LY.line; if (jump) st.reset(); st.word(w, jump || nl); LY.idx = i; LY.line = w.li; wordPulse = 1; if (nl) visLine(w); }
   if (rest !== LY.rest) { LY.rest = rest; if (rest) st.rest(); }
   if (st.tick) st.tick(t);
 }
@@ -1182,7 +1496,7 @@ function setScene(s) {
   document.body.classList.toggle('sc-card', s === 'card'); document.body.classList.toggle('sc-lyrics', s === 'lyrics');
   if (s === 'lyrics') { LY.idx = -1; resetStyles(); if (S.style === 'linhas' && LY.tl) { const i = wordAt(LY.tl.words, curTime() + LY.off); requestAnimationFrame(() => markLin(i >= 0 ? LY.tl.words[i].li : 0)); } }
 }
-function introLen() { if (!S.intro || RM) return 0; let ms = 3200; if (LY.tl && LY.tl.words.length) { const lead = LY.tl.words[0].t - curTime(); if (lead > 0) ms = Math.min(ms, Math.max(500, lead * 1000 - 500)); } return ms; }
+function introLen() { if (!S.intro || RM) return 0; let ms = 3200; if (LY.tl && LY.tl.words.length) { const lead = LY.tl.words[0].t - curTime(); if (lead > 0) ms = Math.min(ms, Math.max(500, lead * 1000 - 500)); } if (VIS.mo && VIS.mo.el.id === 'heroC') ms = Math.max(ms, VIS.mo.t0 + VIS.mo.dur + 300 - performance.now()); return ms; }
 function sceneTick(now) {
   const has = !!(T && T.lyr) && (T.lyr.synced ? !!(LY.tl && LY.tl.words.length) : true), pl = isPlaying();
   if (pl) pausedAt = 0; else if (!pausedAt) pausedAt = now;
@@ -1719,12 +2033,14 @@ function ytLayout(force) {
     const w = Math.round(Math.min(W * .5, 240)), safe = parseFloat(getComputedStyle(el('clock')).marginTop) || 0;
     r = [12, 64 + safe, w, Math.round(w * 9 / 16)];
   } else { const h = Math.min(200, Math.round(H * .3)), ins = insets(); r = [Math.round(Math.max(24, ins.l + 12)), 74 + Math.round(ins.t), Math.round(h * 16 / 9), h]; }
+  const rm = r;
+  if (scene === 'lyrics' && VIS.stage) { const ph = W <= 640, w = ph ? W - 24 : Math.round(Math.min(W * .62, H * .54 * 16 / 9)), h = Math.round(w * 9 / 16); r = [Math.round((W - w) / 2), Math.round(H * (ph ? .45 : .5) - h / 2), w, h]; el('ytCap').style.top = Math.round(r[1] + h + 22) + 'px'; }
   const k = r.map(Math.round).join(',');
   if (force || k !== TUBE.box) { TUBE.box = k; box.style.left = r[0] + 'px'; box.style.top = r[1] + 'px'; box.style.width = r[2] + 'px'; box.style.height = r[3] + 'px'; }
-  const lt = scene === 'lyrics' ? Math.round(r[1] + r[3]) : 0;
+  const lt = scene === 'lyrics' ? Math.round(rm[1] + rm[3]) : 0;
   if (lt !== LAYOUT_TOP) { LAYOUT_TOP = lt; document.body.style.setProperty('--ytb', lt + 'px'); }
-  TUBE.rect = scene === 'lyrics' ? r : null;
-  const rr = scene === 'lyrics' ? Math.round(r[0] + r[2]) : 0; if (rr !== TUBE.rr) { TUBE.rr = rr; document.body.style.setProperty('--ytr', rr + 'px'); }
+  TUBE.rect = scene === 'lyrics' ? rm : null;
+  const rr = scene === 'lyrics' ? Math.round(rm[0] + rm[2]) : 0; if (rr !== TUBE.rr) { TUBE.rr = rr; document.body.style.setProperty('--ytr', rr + 'px'); }
 }
 // ---------- Spotify (Web API with a PKCE login). Only on the Pulso's own website: inside Claude the page cannot reach Spotify
 const SP_SCOPES = 'user-read-playback-state user-read-currently-playing user-modify-playback-state';
@@ -1980,7 +2296,7 @@ async function keepAwake(user) {
 async function spInit() {
   el('secSp').hidden = false;
   el('secWebT').textContent = 'No computador';
-  el('secWebP').textContent = 'Abra este mesmo endereço no navegador do computador. Links do YouTube tocam aqui dentro, e com o Spotify conectado a letra acompanha o Spotify do Windows também.';
+  el('secWebP').textContent = INSTALLED ? 'O Pulso está instalado como app. Ele vai para a tela cheia no primeiro clique, e a tecla F alterna. Com o Spotify conectado, a letra acompanha o Spotify do computador.' : 'Abra este endereço no Chrome ou no Edge do computador e clique em Instalar no computador, no topo do Pulso, ou no ícone de instalar na barra de endereço. Ele vira um app com ícone no menu Iniciar e abre em tela cheia. Com o Spotify conectado, a letra acompanha o Spotify do computador.';
   spUI();
   const first = !ls.get('webSeen', false); ls.set('webSeen', true);
   await spCallback();
@@ -2259,9 +2575,10 @@ function applyPrefs() {
   el('sEdge').checked = !!S.edge; el('sClock').checked = !!S.clock; el('sIntro').checked = !!S.intro; el('sAwake').checked = !!S.awake;
   qa('#segBg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.bg)));
   el('bShuf').setAttribute('aria-pressed', String(!!S.shuffle)); el('bRep').setAttribute('aria-pressed', String(S.repeat !== 'off')); el('repUse').setAttribute('href', S.repeat === 'one' ? '#i-rep1' : '#i-rep');
-  applyStyle();
+  applyStyle(); visLevel();
 }
-qa('#segBg button').forEach(b => b.onclick = () => { S.bg = b.dataset.v; save(); applyPrefs(); if (BG.src) paintBg(BG.src); });
+qa('#segBg button').forEach(b => b.onclick = () => { S.bg = b.dataset.v; save(); applyPrefs(); if (BG.src) paintBg(BG.src); fxSize(); if (coverC) fxCover(BG.src || coverC, true); });
+qa('#segVis button').forEach(b => b.onclick = () => { S.vis = b.dataset.v; save(); visLevel(); });
 el('sEdge').onchange = e => { S.edge = e.target.checked; save(); applyPrefs(); };
 el('sClock').onchange = e => { S.clock = e.target.checked; save(); applyPrefs(); };
 el('sIntro').onchange = e => { S.intro = e.target.checked; save(); };
@@ -2353,13 +2670,38 @@ function updUI() {
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
-  feats(dt, now); lyrTick(); sceneTick(now); pulses(dt);
+  feats(dt, now); lyrTick(); sceneTick(now); pulses(dt); visTick(dt, now);
   if (now - uiT > 150) { uiT = now; updUI(); if (!idle && now - lastMove > 3600 && canIdle()) { idle = true; document.body.classList.add('idle'); } }
   if (now - wakeT > 2000) { wakeT = now; keepAwake(); if (SRC === 'yt') { ytLayout(); tubeSync(); } }
 }
 let wakeT = 0;
 let rzT = 0;
-addEventListener('resize', () => { ytLayout(true); clearTimeout(rzT); rzT = setTimeout(() => { ytLayout(true); if (BG.src) paintBg(BG.src); STY.constelacao.reset(); LY.idx = -1; if (LIN.idx >= 0) markLin(LIN.idx); }, 220); });
+addEventListener('resize', () => { ytLayout(true); clearTimeout(rzT); rzT = setTimeout(() => { ytLayout(true); visResize(); if (BG.src) paintBg(BG.src); STY.constelacao.reset(); LY.idx = -1; if (LIN.idx >= 0) markLin(LIN.idx); }, 220); });
+
+(() => {
+  const st = el('stack'), hc = el('heroC'); if (TOUCH) return;
+  st.addEventListener('pointermove', e => { if (RM || scene !== 'card' || SRC === 'yt' || e.target !== hc) return; const x = clamp(e.offsetX / hc.offsetWidth), y = clamp(e.offsetY / hc.offsetHeight);
+    st.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg'); st.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); st.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); st.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); st.classList.add('tilt'); });
+  st.addEventListener('pointerleave', () => { st.style.setProperty('--rx', '0deg'); st.style.setProperty('--ry', '0deg'); st.classList.remove('tilt'); });
+})();
+
+// ---------- the website as an app on the computer: install button, its own window, full screen on the first click
+let bip = null;
+const INSTALLED = !IOS && (['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia('(display-mode: ' + m + ')').matches) || /[?&]app\b/.test(location.search));
+function webApp() {
+  if (!WEBNET) return;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); bip = e; const b = el('bInstall'); b.hidden = false; b.querySelector('.lbl').textContent = TOUCH ? 'Instalar app' : 'Instalar no computador';
+    b.onclick = async () => { const ev = bip; if (!ev) return; bip = null; b.hidden = true; try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== 'accepted') { bip = ev; b.hidden = false; } } catch (err) { toast('Use o menu do navegador e escolha Instalar Pulso'); } };
+  });
+  addEventListener('appinstalled', () => { el('bInstall').hidden = true; toast(TOUCH ? 'Pronto. O Pulso está na sua tela inicial.' : 'Pronto. O Pulso abre numa janela própria e vai para a tela cheia no primeiro clique. Ele também fica no menu Iniciar.'); });
+  if (INSTALLED && FS_OK && !TOUCH) {
+    let done = false; const go = e => { if (done || (e.key && (e.key === 'F11' || e.key === 'Escape'))) return; done = true; if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
+    addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+    setTimeout(() => { if (!done && !document.querySelector('dialog[open]')) toast('Clique em qualquer lugar para usar em tela cheia'); }, 1200);
+  }
+}
 
 // ---------- start
 function init() {
@@ -2374,6 +2716,7 @@ function init() {
   const demo = mkTrack({ src: 'demo', name: 'demo', title: 'Demo do Pulso', artist: 'Pulso', album: 'Faixa de exemplo', duration: 50, meta: true });
   Q = [demo]; cur = 0; buildOrder(); renderList();
   loadTrack(0, { play: false });
+  visLevel(); visResize(); webApp();
   requestAnimationFrame(loop);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const t = curTrack(); if (t && !t.hasArt && T === t) applyCover(t, null, true); });
   if (SP_OK) spInit();
