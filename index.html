@@ -1574,7 +1574,7 @@ function tubeReady() {
   if (TUBE.pend) { const L = TUBE.pend; TUBE.pend = null; if (L.v) TUBE.player.loadVideoById({ videoId: L.v, startSeconds: L.start || 0 }); else TUBE.player.loadPlaylist({ list: L.list, listType: 'playlist', index: 0 }); }
   if (!TUBE.cue) { try { TUBE.player.playVideo(); } catch (e) {} }
   tubeSync();
-  clearTimeout(TUBE.hintT); if (!TUBE.cue) TUBE.hintT = setTimeout(() => { if (SRC === 'yt' && TUBE.state !== 1 && TUBE.state !== 3 && !TUBE.err) toast('Toque no vídeo para começar'); }, 3500);
+  clearTimeout(TUBE.hintT); if (!TUBE.cue) TUBE.hintT = setTimeout(() => { if (SRC === 'yt' && TUBE.state !== 1 && TUBE.state !== 3 && !TUBE.err && !(tubeRaw(true) > 0)) toast('Toque no vídeo para começar'); }, 3500);
   TUBE.cue = false;
 }
 function tubeTrackFor(vid) {
@@ -1622,6 +1622,7 @@ function tubeRaw(force) {
 // the player reports its time a few times a second; in between the clock runs on its own, never stepping back by a hair
 function tubeTime() {
   tubeRaw();
+  if (TUBE.state === -1) return 0;
   let t = TUBE.raw; if (TUBE.state === 1) t += Math.min(.8, (performance.now() - TUBE.rawAt) / 1000);
   const d = TUBE.track && TUBE.track.duration; if (d) t = Math.min(t, d);
   if (TUBE.state === 1 && TUBE.monoId === TUBE.vid && TUBE.mono > t && TUBE.mono - t < .6) t = TUBE.mono;
