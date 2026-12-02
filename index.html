@@ -2697,9 +2697,10 @@ function webApp() {
   });
   addEventListener('appinstalled', () => { el('bInstall').hidden = true; toast(TOUCH ? 'Pronto. O Pulso está na sua tela inicial.' : 'Pronto. O Pulso abre numa janela própria e vai para a tela cheia no primeiro clique. Ele também fica no menu Iniciar.'); });
   if (INSTALLED && FS_OK && !TOUCH) {
-    let done = false; const go = e => { if (done || (e.key && (e.key === 'F11' || e.key === 'Escape'))) return; done = true; if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
+    const fsLike = () => !!document.fullscreenElement || (Math.abs(innerWidth - screen.width) < 2 && Math.abs(innerHeight - screen.height) < 2);
+    let done = false; const go = e => { if (done || (e.key && (e.key === 'F11' || e.key === 'Escape'))) return; done = true; if (!fsLike()) document.documentElement.requestFullscreen().catch(() => {}); };
     addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
-    setTimeout(() => { if (!done && !document.querySelector('dialog[open]')) toast('Clique em qualquer lugar para usar em tela cheia'); }, 1200);
+    setTimeout(() => { if (!done && !fsLike() && !document.querySelector('dialog[open]')) toast('Clique em qualquer lugar para usar em tela cheia'); }, 1200);
   }
 }
 
