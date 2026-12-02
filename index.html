@@ -130,7 +130,7 @@ body.sc-lyrics #lin.act{pointer-events:auto}
 #lin.plain li{opacity:.86;transform:none;font-size:clamp(20px,2.6vw,36px);cursor:default;max-width:34ch}
 #hero{position:fixed;left:50%;top:57%;z-index:4;width:min(38dvh,68vw);transform:translate(-50%,-50%);display:grid;gap:14px;transition:opacity .75s ease,transform 1.05s cubic-bezier(.7,0,.2,1)}
 body.sc-lyrics #hero{opacity:0;transform:translate(-50%,-50%) scale(1.75);pointer-events:none}
-.stack{position:relative;aspect-ratio:1/1;cursor:pointer;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stack{position:relative;aspect-ratio:1/1;cursor:pointer;touch-action:none;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .stack::after{content:'';position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgb(255 255 255/.2),transparent 58%);opacity:0;transition:opacity .4s;pointer-events:none}
 .stack.tilt::after{opacity:1}
 #heroC{transition:opacity .35s}
@@ -326,6 +326,18 @@ body.sc-lyrics .toast{bottom:136px}
 }
 @media (max-height:620px){#hero{width:min(30dvh,46vw);top:60%}#cTime{font-size:clamp(48px,12dvh,120px)}}
 @media (max-width:640px) and (max-height:600px){body.src-yt.sc-card #clock{display:none}body.src-yt #hero{top:calc(50% + 52px);width:min(52dvh,92vw)}}
+@media (min-width:641px) and (max-width:1200px){body.hasseg #clock{top:74px}}
+@media (min-width:641px) and (max-aspect-ratio:7/8){body.hasseg #clock{top:74px}}
+@media (min-width:641px) and (max-aspect-ratio:7/8){
+#cTime{font-size:clamp(64px,min(14.5dvh,16vw),150px)}
+body.src-yt.sc-lyrics #clock{left:auto;right:max(24px,env(safe-area-inset-right,0px));text-align:right;top:76px}
+body.src-yt.sc-lyrics #cTime{font-size:clamp(48px,8.5vw,92px)}
+body.src-yt.sc-lyrics #cDate{font-size:17px}
+body.src-yt.sc-lyrics #lin ol{padding-left:9vw}
+body.src-yt #lin{top:calc(var(--ytb,0px) + 26px)}
+body.src-yt.sc-lyrics #kin{padding-top:calc(var(--ytb,0px) + 7dvh)}
+#stage{width:min(56vw,38dvh)}
+}
 @media (min-width:641px) and (max-height:500px){
 body:not(.idle) #clock{opacity:0}
 body.src-yt.sc-card #clock{display:none}
@@ -443,8 +455,8 @@ body.src-yt.sc-lyrics #kin{padding-left:calc(var(--ytr,0px) + 12px);padding-top:
 </div></dialog>
 
 <dialog id="dHome" aria-labelledby="dHomeT"><div class="dlg">
- <div class="dh"><h2 id="dHomeT">Tela cheia no iPhone</h2><button class="cb" data-close aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
- <p class="p">No iPhone, o Safari não deixa um site ocupar a tela toda. Coloque o Pulso na Tela de Início: ele abre como um app, sem as barras do Safari.</p>
+ <div class="dh"><h2 id="dHomeT">Instalar no iPhone</h2><button class="cb" data-close aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <p class="p">Coloque o Pulso na Tela de Início: ele ganha ícone próprio e abre como um app, em tela cheia, sem as barras do Safari.</p>
  <ol class="steps"><li>No Safari, toque em Compartilhar, o quadrado com a seta para cima. No iOS 26, toque antes nos três pontinhos ao lado do endereço.</li><li>Role a lista e toque em Adicionar à Tela de Início. Se aparecer Abrir como App Web, deixe ligado.</li><li>Abra o Pulso pelo ícone novo na Tela de Início.</li></ol>
  <div class="dfoot"><button class="hb pri" data-close>Entendi</button></div>
 </div></dialog>
@@ -1083,6 +1095,7 @@ function paintBg(src) {
 
 // ---------- living cover: the background is the cover turned to liquid, the cover takes the stage between verses,
 // particles carry its colours, and a new cover is built out of the old one's pixels
+const PHONE = () => TOUCH && Math.min(innerWidth, innerHeight) < 700;
 const VIS = { dm: 0, gl: null, prog: null, u: {}, texA: null, texB: null, mix: 1, tm: 0, lod: 4, fw: 0, fh: 0, fail: false, lazy: 0,
   E: 0, P: 0, LP: 0, k: null, cols: [], spr: [], amb: [], bur: [], mo: null, d: 1, pw: 0, ph: 0, drawn: false,
   stage: false, stageAt: 0, ringAt: 0, chorus: false };
@@ -1154,7 +1167,7 @@ function fxCover(src, instant) {
   document.body.classList.add('fx');
 }
 function fxSize() {
-  const c = el('fx'), W = innerWidth, H = innerHeight, s = Math.min(.5, 960 / Math.max(W, H)), w = Math.max(2, Math.round(W * s)), h = Math.max(2, Math.round(H * s));
+  const c = el('fx'), W = innerWidth, H = innerHeight, s = Math.min(TOUCH ? .75 : .5, 960 / Math.max(W, H)), w = Math.max(2, Math.round(W * s)), h = Math.max(2, Math.round(H * s));
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   VIS.fw = w; VIS.fh = h;
   // blur by mip level, the same amount whatever the window size
@@ -1240,7 +1253,7 @@ function visMorph(prev, next) {
   if (VIS.mo) { try { VIS.mo.to = sampleN(next, VIS.mo.n); } catch (e) {} return true; }
   const a = anchorEl(); if (!a || !next) return false;
   const r = anchorRect(a); if (r.width < 40 || r.top + r.width < 0 || r.top > innerHeight) return false;
-  const n = TOUCH ? 16 : 26; let from, to;
+  const n = PHONE() ? 20 : 26; let from, to;
   try { to = sampleN(next, n); from = prev ? sampleN(prev, n) : null; } catch (e) { return false; }
   const N = n * n, cs = r.width / n, cx = r.left + r.width / 2, cy = r.top + r.height / 2, maxR = r.width * .72, P = new Float32Array(N * 7), dir = Math.random() < .5 ? 1 : -1;
   for (let i = 0; i < N; i++) {
@@ -1327,7 +1340,7 @@ function visTick(dt, now) {
   setStage(stageWant());
   fxDraw(dt, now); stageTick(now);
   // particles
-  const c = el('pfx'), want = VIS.k.amb && pl && !RM ? Math.round((TOUCH ? 16 : 34) * VIS.k.amb) : 0;
+  const c = el('pfx'), want = VIS.k.amb && pl && !RM ? Math.round((PHONE() ? 24 : 34) * VIS.k.amb) : 0;
   if (!VIS.pw) pfxSize();
   if (VIS.amb.length < want && Math.random() < .3) VIS.amb.push(ambNew(VIS.amb.length < want * .5));
   if (!want && VIS.amb.length) VIS.amb.length = Math.max(0, VIS.amb.length - 1);
@@ -1356,7 +1369,7 @@ function visTick(dt, now) {
 
 // ---------- lyric styles
 const KIN = { root: el('kin'), casc: el('kin').querySelector('.casc'), big: el('kin').querySelector('.bigw'), cur: null };
-function kinSize(w) { const R = SRC === 'yt' && innerWidth > 640 && innerHeight <= 500 ? TUBE.rect : null, W = innerWidth - (R ? R[0] + R[2] + 12 : 0), port = innerHeight > innerWidth * 1.2, base = port ? Math.min(W * .19, innerHeight * .11, 120) : Math.min(W * .12, innerHeight * .2, 210); const fit = W * .88 / Math.max(1, w.length * .56); return Math.max(30, Math.min(base, fit)); }
+function kinSize(w) { const R = SRC === 'yt' && innerWidth > 640 && innerHeight <= 500 ? TUBE.rect : null, W = innerWidth - (R ? R[0] + R[2] + 12 : 0), port = innerHeight > innerWidth * 1.2, base = port ? Math.min(W * .19, innerHeight * .11, W > 640 ? 170 : 120) : Math.min(W * .12, innerHeight * .2, 210); const fit = W * .88 / Math.max(1, w.length * .56); return Math.max(30, Math.min(base, fit)); }
 const CON = { svg: el('conSvg'), wl: el('conW'), g: null, wg: null, nodes: [] };
 const GLO = { root: el('glo'), blob: el('gBlob'), spot: 0 };
 const SPOTS = [[.5, .56], [.3, .5], [.7, .52], [.36, .7], [.64, .68], [.5, .44], [.24, .62], [.76, .6]];
@@ -2032,7 +2045,8 @@ function ytLayout(force) {
   } else if (W <= 640) {
     const w = Math.round(Math.min(W * .5, 240)), safe = parseFloat(getComputedStyle(el('clock')).marginTop) || 0;
     r = [12, 64 + safe, w, Math.round(w * 9 / 16)];
-  } else { const h = Math.min(200, Math.round(H * .3)), ins = insets(); r = [Math.round(Math.max(24, ins.l + 12)), 74 + Math.round(ins.t), Math.round(h * 16 / 9), h]; }
+  } else if (H > W * 1.14) { const w = Math.round(Math.min(W * .48, 440)), ins = insets(); r = [Math.round(Math.max(20, ins.l + 16)), 74 + Math.round(ins.t), w, Math.round(w * 9 / 16)]; }
+  else { const h = Math.min(200, Math.round(H * .3)), ins = insets(); r = [Math.round(Math.max(24, ins.l + 12)), 74 + Math.round(ins.t), Math.round(h * 16 / 9), h]; }
   const rm = r;
   if (scene === 'lyrics' && VIS.stage) { const ph = W <= 640, w = ph ? W - 24 : Math.round(Math.min(W * .62, H * .54 * 16 / 9)), h = Math.round(w * 9 / 16); r = [Math.round((W - w) / 2), Math.round(H * (ph ? .45 : .5) - h / 2), w, h]; el('ytCap').style.top = Math.round(r[1] + h + 22) + 'px'; }
   const k = r.map(Math.round).join(',');
@@ -2679,10 +2693,17 @@ let rzT = 0;
 addEventListener('resize', () => { ytLayout(true); clearTimeout(rzT); rzT = setTimeout(() => { ytLayout(true); visResize(); if (BG.src) paintBg(BG.src); STY.constelacao.reset(); LY.idx = -1; if (LIN.idx >= 0) markLin(LIN.idx); }, 220); });
 
 (() => {
-  const st = el('stack'), hc = el('heroC'); if (TOUCH) return;
-  st.addEventListener('pointermove', e => { if (RM || scene !== 'card' || SRC === 'yt' || e.target !== hc) return; const x = clamp(e.offsetX / hc.offsetWidth), y = clamp(e.offsetY / hc.offsetHeight);
+  const st = el('stack'), hc = el('heroC'); let down = null, dragged = false;
+  const reset = () => { st.style.setProperty('--rx', '0deg'); st.style.setProperty('--ry', '0deg'); st.classList.remove('tilt'); };
+  st.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { down = [e.clientX, e.clientY]; dragged = false; } });
+  st.addEventListener('pointermove', e => {
+    if (RM || scene !== 'card' || SRC === 'yt') return;
+    if (e.pointerType !== 'mouse') { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 12) dragged = true; }
+    const r = hc.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width), y = clamp((e.clientY - r.top) / r.height);
     st.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg'); st.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); st.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); st.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); st.classList.add('tilt'); });
-  st.addEventListener('pointerleave', () => { st.style.setProperty('--rx', '0deg'); st.style.setProperty('--ry', '0deg'); st.classList.remove('tilt'); });
+  st.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reset(); });
+  for (const ev of ['pointerup', 'pointercancel']) st.addEventListener(ev, e => { if (e.pointerType !== 'mouse') { down = null; reset(); } });
+  el('hero').addEventListener('click', e => { if (dragged && st.contains(e.target)) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
 // ---------- the website as an app on the computer: install button, its own window, full screen on the first click
@@ -2690,6 +2711,11 @@ let bip = null;
 const INSTALLED = !IOS && (['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia('(display-mode: ' + m + ')').matches) || /[?&]app\b/.test(location.search));
 function webApp() {
   if (!WEBNET) return;
+  if (IOS && !STANDALONE) {
+    const pad = navigator.platform === 'MacIntel' || /iPad/.test(navigator.userAgent), b = el('bInstall');
+    el('dHomeT').textContent = pad ? 'Instalar no iPad' : 'Instalar no iPhone';
+    b.hidden = false; b.querySelector('.lbl').textContent = 'Instalar'; b.onclick = () => openDlg(el('dHome'));
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); bip = e; const b = el('bInstall'); b.hidden = false; b.querySelector('.lbl').textContent = TOUCH ? 'Instalar app' : 'Instalar no computador';
@@ -2710,7 +2736,7 @@ function init() {
   tickClock(); setInterval(tickClock, 1000);
   applyPrefs(); segVis(); syncSrc();
   el('optAwake').hidden = !('wakeLock' in navigator);
-  el('bFs').hidden = !(FS_OK || (IOS && WEBNET && !STANDALONE));
+  el('bFs').hidden = !FS_OK;
   if (WEBNET) { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.append(m); const ti = document.querySelector('link[rel=apple-touch-icon]'); if (ti) ti.href = 'icon-180.png'; }
   el('lyrNet').hidden = !WEBNET;
   document.addEventListener('pointerdown', () => keepAwake(true), true);
